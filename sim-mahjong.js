@@ -42,19 +42,19 @@
     waveBaseGold: 5, interestPer: 10, interestCap: 5, interestCapRelic: 8,
     shopRefreshCost: 2, shopRefreshCostRelic: 1,
     baseFan: 2,
-    starMul: [0, 1, 2.1, 3.6, 6.0],
-    starRateMul: [0, 1, 1.1, 1.22, 1.38],
+    starMul: [0, 1, 1.7, 2.4, 3.3],
+    starRateMul: [0, 1, 1.05, 1.1, 1.18],
     shunziCap: 5, shunziRateBonus: 0.15, shunziDmgBonus: 0.08,
     shunziRateBonusRelic: 0.30, shunziDmgBonusRelic: 0.14,
     pengpengDmg: 0.30, pengpengCrit: 0.15, pengpengDmgRelicAdd: 0.25, pengpengCritRelicAdd: 0.10,
-    qingyiseMul: 1.45, hunyiseMul: 1.25,
+    qingyiseMul: 1.2, hunyiseMul: 1.25,
     dayuansanEnergy: 0.4, dayuansanGold: 4,
     sifengSlow: 0.18, sifengCrit: 0.15,
     yaojiuHpRatio: 0.5, yaojiuMul: 1.35,
     kezi3Bonus: 0.06, kezi4Bonus: 0.12,
     critBase: 0.05, critMul: 1.6, critCap: 0.85,
     splashRatio: 0.65,
-    manaMax: 100, manaPerHit: 12, manaPerKill: 8, manaPerSec: 4,
+    manaMax: 100, manaPerHit: 9, manaPerKill: 8, manaPerSec: 2.5,
     starChargedManaMul: 1.35,
     faRateBuff: 0.25, faRateBuffSec: 5, faGoldCapPerWave: 12,
     baiHealCapPerWave: 20, baiManaRestore: 35,
@@ -63,23 +63,23 @@
     windSkillSlowPct: 0.45, windSkillSlowSec: 3.5,
     windSkillArmorBreak: 20, windSkillArmorBreakSec: 5,
     tiaoSlowPct: 0.25, tiaoSlowSec: 1.5,
-    huGaugeMax: 100, huGaugePerSec: 2.5, huBaseDamage: 95, huDmgBonus: 0,
+    huGaugeMax: 100, huGaugePerSec: 1.2, huGaugeKillSmall: 1.0, huGaugeKillElite: 4, huGaugeKillBoss: 12, huBaseDamage: 95, huDmgBonus: 0,
     gangEnergy: 25, gangBlastBase: 150,
     gangBloomEnergy: 20, gangBloomGold: 3, gangBloomDmgRatio: 0.6,
     gangFreeTileGold: 5,
     laiziExtraGold: 3,
-    enemyHpBase: 85, enemyHpGrowth: 1.12, bossHpMul: 10,
+    enemyHpBase: 113, enemyHpGrowth: 1.187, bossHpMul: 16, enemyArmorBase: 6, enemyArmorPerStage: 1.8,
     smallBountyChance: 0.25, bountyRelicChance: 0.5, bountyRelicGold: 2,
     haidilaoMul: 1.35, haidilaoThreshold: 3,
     slowCap: 0.65, slowFactorFloor: 0.35,
     waveMaxDuration: 180,
-    waveLeakCapBase: 16, waveLeakCapPerStage: 0.4,
+    waveLeakCapBase: 23, waveLeakCapPerStage: 0.55,
     vsEnabled: true, autoLevelUp: true,
     xpSmall: 2, xpElite: 8, xpBoss: 30, xpSplit: 1,
-    levelExpBase: 12, levelExpStep: 6,
-    vsDmgPerStack: 0.10, vsRatePerStack: 0.08, vsRangePerStack: 0.08, vsCritPerStack: 0.04,
-    vsHuDmgPerStack: 0.20, vsHuGainPerStack: 0.15, vsSuitDmgPerStack: 0.25,
-    vsLifeHeal: 15, vsLifeMaxAdd: 15, vsGoldGrant: 10, vsRefreshTokens: 2, vsTicketStar: 2,
+    levelExpBase: 20, levelExpStep: 10, levelMax: 32, xpFanScale: 0.08,
+    vsDmgPerStack: 0.06, vsRatePerStack: 0.05, vsRangePerStack: 0.08, vsCritPerStack: 0.04,
+    vsHuDmgPerStack: 0.12, vsHuGainPerStack: 0.08, vsSuitDmgPerStack: 0.15,
+    vsLifeHeal: 12, vsLifeMaxAdd: 8, vsGoldGrant: 10, vsRefreshTokens: 2, vsTicketStar: 1,
     evoShunziSubRatio: 0.5, evoKeziProcChance: 0.35, evoKeziSplashMul: 0.6,
     evoSanyuanRatio: 0.8, evoFengSlowExtra: 0.15, evoFengManaGive: 20,
     evoFaHitMod: 3, evoHuWaveRatio: 0.35,
@@ -100,7 +100,7 @@
       defs.push({
         id: 9 + r - 1, name: RANK_CN[r - 1] + '筒', faceText: RANK_CN[r - 1] + '筒',
         suit: 'tong', rank: r, cost: r <= 6 ? 1 : 2, role: '范围溅射', skillName: '满贯轰炸',
-        dmg: 17 + (r - 1) * 1.5, rate: 0.75, range: 135, pen: 4, splash: 58,
+        dmg: 21 + (r - 1) * 1.8, rate: 0.75, range: 135, pen: 12, splash: 58,
       });
     }
     for (let r = 1; r <= 9; r++) {
@@ -169,7 +169,7 @@
   const FAN_DEFS = [
     { id: 'shunzi', name: '顺子', fan: 1, fanText: '每组 +1 番', desc: '万/筒/条同花色连续三点成一组顺子，最多计入 5 组；被顺子用到的棋子攻速 +15%（同一棋子只加一次），全队伤害每组 +8%。' },
     { id: 'pengpeng', name: '碰碰胡', fan: 3, fanText: '+3 番', desc: '上阵 4 只以上且全部 2 星以上；全队伤害 +30%、暴击率 +15%。' },
-    { id: 'qingyise', name: '清一色', fan: 6, fanText: '+6 番', desc: '同花色数字牌 6 只且场上没有字牌；全队最终伤害独立乘 1.45。' },
+    { id: 'qingyise', name: '清一色', fan: 6, fanText: '+6 番', desc: '同花色数字牌 6 只且场上没有字牌；全队最终伤害独立乘 1.2。' },
     { id: 'hunyise', name: '混一色', fan: 3, fanText: '+3 番', desc: '同花色数字牌 4 只以上且至少 1 张字牌、无其他花色；全队最终伤害独立乘 1.25。' },
     { id: 'dayuansan', name: '大三元', fan: 4, fanText: '+4 番', desc: '红中、发财、白板各 1 只；胡牌能量获取 ×1.4，本波胜利额外 +4 金。' },
     { id: 'sifeng', name: '四风齐', fan: 3, fanText: '+3 番', desc: '东、南、西、北风各 1 只；全场敌人常驻减速 18%，全队暴击率 +15%。' },
@@ -466,20 +466,20 @@
   function cloneJson(v) { return JSON.parse(JSON.stringify(v)); }
 
   const LEVEL_UP_DEFS = [
-    { id: 'dmg', name: '全队伤害强化', desc: '全队所有伤害提高 10%' },
-    { id: 'rate', name: '全队攻速强化', desc: '全队攻击速度提高 8%' },
+    { id: 'dmg', name: '全队伤害强化', desc: '全队所有伤害提高 6%' },
+    { id: 'rate', name: '全队攻速强化', desc: '全队攻击速度提高 5%' },
     { id: 'range', name: '射程强化', desc: '全队攻击射程扩大 8%' },
     { id: 'crit', name: '暴击率强化', desc: '全队暴击概率提高 4%' },
-    { id: 'huDmg', name: '胡牌威力强化', desc: '胡牌爆发伤害提高 20%' },
-    { id: 'huGain', name: '能量充盈', desc: '胡牌能量获取速度提高 15%' },
-    { id: 'suitWan', name: '万子专精', desc: '所有万子牌伤害与技能伤害提高 25%' },
-    { id: 'suitTong', name: '筒子专精', desc: '所有筒子牌伤害与技能伤害提高 25%' },
-    { id: 'suitTiao', name: '条子专精', desc: '所有条子牌伤害与技能伤害提高 25%' },
-    { id: 'suitZi', name: '字牌专精', desc: '所有风牌与箭牌（中发白）伤害提高 25%' },
-    { id: 'life', name: '城防加固', desc: '基地生命上限增加 15 点，并立即回复 30 点生命' },
+    { id: 'huDmg', name: '胡牌威力强化', desc: '胡牌爆发伤害提高 12%' },
+    { id: 'huGain', name: '能量充盈', desc: '胡牌能量获取速度提高 8%' },
+    { id: 'suitWan', name: '万子专精', desc: '所有万子牌伤害与技能伤害提高 15%' },
+    { id: 'suitTong', name: '筒子专精', desc: '所有筒子牌伤害与技能伤害提高 15%' },
+    { id: 'suitTiao', name: '条子专精', desc: '所有条子牌伤害与技能伤害提高 15%' },
+    { id: 'suitZi', name: '字牌专精', desc: '所有风牌与箭牌（中发白）伤害提高 15%' },
+    { id: 'life', name: '城防加固', desc: '基地生命上限增加 8 点，并立即回复 12 点生命' },
     { id: 'gold', name: '金币补给', desc: '立即获得 10 金币' },
     { id: 'refresh', name: '免费刷新券', desc: '获得 2 张免费刷新商店券（刷新商店时优先用券不扣金）' },
-    { id: 'ticket', name: '升星摸牌', desc: '从牌池抽 1 张 2 星麻将牌发放（可触发自动合成，手牌满则退回并补 5 金）' },
+    { id: 'ticket', name: '升星摸牌', desc: '从牌池随机摸 1 张麻将牌发放（可触发自动合成，手牌满则退回并补 5 金）' },
   ];
   const LEVEL_BY_ID = Object.create(null);
   for (const d of LEVEL_UP_DEFS) LEVEL_BY_ID[d.id] = d;
@@ -780,18 +780,32 @@
         const i = Math.floor(this._rand() * pool.length);
         out.push(pool.splice(i, 1)[0]);
       }
-      return out.map(function (d) { return { id: d.id, name: d.name, desc: d.desc }; });
+      const p = this.p;
+      return out.map(function (d) {
+        let desc = d.desc;
+        if (d.id === 'life') desc = '基地生命上限增加 ' + p.vsLifeMaxAdd + ' 点，并立即回复 ' + p.vsLifeHeal + ' 点生命';
+        else if (d.id === 'ticket') desc = p.vsTicketStar >= 2 ? ('从牌池抽 1 张 ' + p.vsTicketStar + ' 星麻将牌发放（可触发自动合成，手牌满则退回并补 5 金）') : '从牌池随机摸 1 张麻将牌发放（可触发自动合成，手牌满则退回并补 5 金）';
+        else if (d.id === 'dmg') desc = '全队所有伤害提高 ' + Math.round(p.vsDmgPerStack * 100) + '%';
+        else if (d.id === 'rate') desc = '全队攻击速度提高 ' + Math.round(p.vsRatePerStack * 100) + '%';
+        else if (d.id === 'range') desc = '全队攻击射程扩大 ' + Math.round(p.vsRangePerStack * 100) + '%';
+        else if (d.id === 'crit') desc = '全队暴击概率提高 ' + Math.round(p.vsCritPerStack * 100) + '%';
+        else if (d.id === 'huDmg') desc = '胡牌爆发伤害提高 ' + Math.round(p.vsHuDmgPerStack * 100) + '%';
+        else if (d.id === 'huGain') desc = '胡牌能量获取速度提高 ' + Math.round(p.vsHuGainPerStack * 100) + '%';
+        else if (d.id === 'suitWan' || d.id === 'suitTong' || d.id === 'suitTiao') desc = (d.id === 'suitWan' ? '所有万子牌' : d.id === 'suitTong' ? '所有筒子牌' : '所有条子牌') + '伤害与技能伤害提高 ' + Math.round(p.vsSuitDmgPerStack * 100) + '%';
+        else if (d.id === 'suitZi') desc = '所有风牌与箭牌（中发白）伤害提高 ' + Math.round(p.vsSuitDmgPerStack * 100) + '%';
+        return { id: d.id, name: d.name, desc: desc };
+      });
     }
 
     _autoScoreChoice(id) {
       switch (id) {
-        case 'life': return this.life < this.maxLife * 0.45 ? 100 : 22;
-        case 'dmg': return 65;
-        case 'huDmg': return 55;
-        case 'rate': return 55;
-        case 'ticket': return 46;
-        case 'crit': return 42;
-        case 'huGain': return 38;
+        case 'life': return this.life < this.maxLife * 0.45 ? 100 : 10;
+        case 'dmg': return 62;
+        case 'huDmg': return 50;
+        case 'rate': return 54;
+        case 'ticket': return (this.p.vsTicketStar || 1) >= 2 ? 42 : 22;
+        case 'crit': return 40;
+        case 'huGain': return 30;
         case 'range': return 35;
         case 'refresh': return 18;
         case 'gold': return this.gold < 12 ? 30 : 14;
@@ -811,10 +825,14 @@
 
     _grantXp(amount) {
       if (!this.p.vsEnabled || this.phase !== 'battle' || !(amount > 0)) return;
+      const lvMax = this.p.levelMax || 1000;
+      if (this.level >= lvMax) return;
+      const fanBonus = this.p.xpFanScale ? (1 + this.p.xpFanScale * Math.max(0, this._fans().totalFan - this.p.baseFan)) : 1;
+      amount = amount * fanBonus;
       this.xp += amount;
       this._emit('xp', { amount: amount });
       let guard = 0;
-      while (this.xp >= this._expNeeded() && guard < 50 && this.phase === 'battle') {
+      while (this.xp >= this._expNeeded() && guard < 50 && this.phase === 'battle' && this.level < lvMax) {
         this.xp -= this._expNeeded();
         this.level += 1;
         guard += 1;
@@ -846,7 +864,7 @@
       this._fansCache = null;
       if (id === 'life') {
         this.maxLife += p.vsLifeMaxAdd;
-        this.life = Math.min(this.maxLife, this.life + p.vsLifeHeal + p.vsLifeMaxAdd);
+        this.life = Math.min(this.maxLife, this.life + p.vsLifeHeal);
       } else if (id === 'gold') {
         this._gainGold(p.vsGoldGrant, 'levelUp');
       } else if (id === 'refresh') {
@@ -857,10 +875,11 @@
     }
 
     _grantTicketTile() {
+      const star = Math.max(1, Math.min(3, Math.round(this.p.vsTicketStar || 1)));
       const candidates = [];
       let total = 0;
       for (let id = 0; id < 34; id++) {
-        if (this.poolLeft[id] >= 2) { candidates.push(id); total += this.poolLeft[id]; }
+        if (this.poolLeft[id] >= star) { candidates.push(id); total += this.poolLeft[id]; }
       }
       if (!candidates.length) {
         this.gold += 6;
@@ -870,14 +889,14 @@
       let r = this._rand() * total;
       let chosen = candidates[candidates.length - 1];
       for (const id of candidates) { r -= this.poolLeft[id]; if (r < 0) { chosen = id; break; } }
-      this.poolLeft[chosen] -= 2;
-      const unit = this._makeUnit(chosen, 2);
+      this.poolLeft[chosen] -= star;
+      const unit = this._makeUnit(chosen, star);
       if (this.autoMerge) {
         let target = null;
         const groups = [this.board, this.bench];
         for (const arr of groups) {
           for (const u of arr) {
-            if (u && u.id === chosen && u.star + 2 <= 4) {
+            if (u && u.id === chosen && u.star + star <= 4) {
               if (!target || u.star > target.star) target = u;
             }
           }
@@ -894,10 +913,10 @@
       const slot = this.bench.indexOf(null);
       if (slot >= 0) {
         this.bench[slot] = unit;
-        this._emit('unit', { action: 'ticket', id: chosen, star: 2 });
+        this._emit('unit', { action: 'ticket', id: chosen, star: star });
         return;
       }
-      this.poolLeft[chosen] += 2;
+      this.poolLeft[chosen] += star;
       this.gold += 5;
       this.stats.goldEarned += 5;
     }
@@ -1397,7 +1416,7 @@
       const p = this.p;
       const stage = this.stage;
       let hp = Math.round(p.enemyHpBase * Math.pow(p.enemyHpGrowth, stage - 1));
-      let armor = Math.round(6 + stage * 1.8);
+      let armor = Math.round(p.enemyArmorBase + stage * p.enemyArmorPerStage);
       let speed = 36 + Math.min(14, stage * 0.5);
       let leak = 3;
       if (kind === 'elite') {
@@ -1508,9 +1527,10 @@
         this._grantXp(xv);
       }
       if (killer) killer.mana = Math.min(p.manaMax, killer.mana + p.manaPerKill);
-      let energy = 2.5;
-      if (enemy.kind === 'elite') energy = 6;
-      else if (enemy.kind === 'boss') energy = 20;
+      let energy = p.huGaugeKillSmall;
+      if (enemy.kind === 'elite') energy = p.huGaugeKillElite;
+      else if (enemy.kind === 'boss') energy = p.huGaugeKillBoss;
+      else if (enemy.kind === 'split') energy = p.huGaugeKillSmall * 0.5;
       this._addHuEnergy(energy);
       let bounty = 0;
       if (enemy.kind === 'small') {
