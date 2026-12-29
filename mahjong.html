@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#171310" />
+  <title>自走棋麻将 · 胡牌自走棋闯关塔防</title>
+  <link rel="stylesheet" href="./mahjong.css" />
+</head>
+<body>
+<div class="emberHalo" aria-hidden="true"></div>
+
+<div class="app">
+  <header class="topBar">
+    <div class="brand">
+      <div class="titleRow">
+        <h1>自走棋麻将</h1>
+        <span class="subtitle">胡牌自走棋 · 闯关塔防</span>
+      </div>
+      <nav class="navLinks">
+        <a class="navLink primary" href="./play.html">模式大厅</a>
+        <a class="navLink" href="./index.html">经典沙盒</a>
+        <a class="navLink" href="./desk.html">战术沙盘</a>
+      </nav>
+    </div>
+
+    <div class="statusStrip">
+      <div class="stat stageStat">
+        <div class="statTop">
+          <span class="statLabel">关卡</span>
+          <b class="statValue" id="stageLabel">第 1 大关 · 普通（1/24）</b>
+        </div>
+        <div class="miniBar"><div class="miniBarFill" id="stageProgressFill"></div></div>
+        <div class="bossMod" id="bossModBox">
+          <b class="bossModName" id="bossModName">本波无特殊词条</b>
+          <span class="bossModDesc" id="bossModDesc"></span>
+          <span class="bossModTip" id="bossModTip"></span>
+        </div>
+      </div>
+
+      <div class="stat goldStat">
+        <span class="statLabel">金币</span>
+        <b class="statValue goldValue" id="goldValue">10</b>
+        <span class="statSub" id="interestPreview">下波利息 +1</span>
+      </div>
+
+      <div class="stat vsLevelStat" id="vsLevelStat">
+        <span class="statLabel">经验等级</span>
+        <b class="statValue levelValue" id="vsLevelValue">Lv 1</b>
+        <div class="miniBar xpBar"><div class="miniBarFill xpBarFill" id="xpBarFill"></div></div>
+        <span class="statSub" id="xpText">0 / 12</span>
+      </div>
+
+      <div class="stat lifeStat" id="lifeStat">
+        <span class="statLabel">基地生命</span>
+        <div class="lifeRow">
+          <div class="lifeBar"><div class="lifeBarFill" id="lifeBarFill"></div></div>
+          <b class="statValue lifeValue" id="lifeValue">100/100</b>
+        </div>
+      </div>
+
+      <div class="stat popStat">
+        <span class="statLabel">人口</span>
+        <b class="statValue" id="boardCountLabel">上阵 0/5</b>
+      </div>
+
+      <div class="stat streakStat">
+        <span class="statLabel">连胜 / 连败</span>
+        <b class="statValue" id="streakLabel">尚无连胜</b>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="speedGroup" role="group" aria-label="倍速">
+        <button type="button" class="btn tiny speed active" id="speed1">1×</button>
+        <button type="button" class="btn tiny speed" id="speed2">2×</button>
+        <button type="button" class="btn tiny speed" id="speed3">3×</button>
+      </div>
+      <button type="button" class="btn" id="btnPause">暂停</button>
+      <button type="button" class="btn toggle on" id="btnAutoMerge">自动合成：开</button>
+      <button type="button" class="btn toggle on" id="btnAutoHu">自动胡牌：开</button>
+      <button type="button" class="btn toggle on" id="btnSound">音效：开</button>
+      <button type="button" class="btn toggle on" id="btnAutoLevel">自动强化：开</button>
+      <button type="button" class="btn toggle levelPendingBtn hidden" id="btnLevelPick">强化可选 0</button>
+      <button type="button" class="btn" id="btnHelp">玩法说明</button>
+    </div>
+  </header>
+
+  <main class="gameGrid">
+    <aside class="panelLeft">
+      <section class="card fanCard">
+        <div class="cardHead">
+          <h2>番型羁绊</h2>
+          <span class="pill goldPill" id="totalFanValue">总番 2 番</span>
+        </div>
+        <div class="fanList" id="fanList"></div>
+      </section>
+
+      <details class="card evoCard" id="evoDetails">
+        <summary class="evoSummary"><b>进化图鉴</b><span class="pill evoPill" id="evoCountText">0/6 已进化</span><span class="evoSummaryTip">点开查看配方</span></summary>
+        <div class="evoList" id="evoList"></div>
+      </details>
+
+      <section class="card bonusCard">
+        <div class="cardHead">
+          <h2>战力加成</h2>
+          <span class="hintInline">按当前番型换算</span>
+        </div>
+        <div class="bonusBox" id="bonusBox"></div>
+      </section>
+    </aside>
+
+    <section class="centerCol">
+      <section class="card boardCard">
+        <div class="cardHead boardHead">
+          <h2>窑道战场</h2>
+          <span class="hintInline">先点棋子再点塔位即可上阵或换位，Esc 取消选中</span>
+        </div>
+        <div class="canvasWrap">
+          <canvas id="boardCanvas" width="1000" height="560" aria-label="窑道战场"></canvas>
+          <div class="huFlash hidden" id="huFlash">
+            <div class="huFlashText">胡！</div>
+            <div class="huFlashSub" id="huFlashSub"></div>
+            <div class="huFlashDmg" id="huFlashDmg"></div>
+          </div>
+        </div>
+        <div class="boardFoot">
+          <div class="battleStatus" id="battleStatusBar">准备阶段：买牌、摆阵，准备好后点击『开战』</div>
+          <button type="button" class="btn btnStart" id="btnStartBattle">开战 · 第 1 关</button>
+        </div>
+        <div class="waveBanner hidden" id="waveResultBanner"></div>
+      </section>
+
+      <section class="card benchPanel">
+        <div class="cardHead">
+          <h2>手牌 / 备战席（10 格）</h2>
+          <span class="hintInline">点一张牌再点另一格可移动或合成升星；把备战席牌点到战场塔位即可上阵</span>
+        </div>
+        <div class="benchSlots" id="benchSlots"></div>
+        <div class="selectedInfo" id="selectedInfo"></div>
+      </section>
+
+      <section class="card shopPanel">
+        <div class="cardHead shopHead">
+          <h2>牌铺（5 张）</h2>
+          <div class="shopHeadBtns">
+            <button type="button" class="btn tiny" id="btnAutoArrange">一键上阵</button>
+            <button type="button" class="btn tiny" id="btnShopLock">锁定商店：关</button>
+            <button type="button" class="btn tiny" id="btnRefreshShop">刷新商店（2 金）</button>
+          </div>
+        </div>
+        <div class="shopSlots" id="shopSlots"></div>
+      </section>
+    </section>
+
+    <aside class="panelRight">
+      <section class="card huCard">
+        <div class="cardHead">
+          <h2>胡牌大招</h2>
+          <span class="hintInline">击杀与时间攒能量</span>
+        </div>
+        <div class="huGaugeRow">
+          <div class="huGauge"><div class="huGaugeFill" id="huGaugeFill"></div></div>
+          <span class="huGaugeText" id="huGaugeText">0 / 100</span>
+        </div>
+        <div class="huPreview" id="huPreviewBox"></div>
+        <button type="button" class="btn btnHu" id="btnHu" disabled>攒能量中…</button>
+        <p class="tinyNote">击杀与时间自动攒胡牌能量；同名合成到 4 星触发「杠上开花」，瞬间加能量并轰炸全场。</p>
+      </section>
+
+      <section class="card relicCardPanel">
+        <div class="cardHead">
+          <h2>遗物</h2>
+          <span class="hintInline">每大关 Boss 后三选一</span>
+        </div>
+        <div class="relicList" id="relicList"></div>
+      </section>
+
+      <section class="card statsCard">
+        <div class="cardHead">
+          <h2>战绩</h2>
+          <span class="hintInline">本局</span>
+        </div>
+        <div class="runStats" id="runStatsBox"></div>
+        <details class="opsDetails">
+          <summary>对局操作</summary>
+          <div class="opsRow">
+            <button type="button" class="btn tiny" id="btnSaveExport">导出存档</button>
+            <button type="button" class="btn tiny" id="btnImportSave">导入存档</button>
+          </div>
+          <div class="opsRow">
+            <button type="button" class="btn tiny danger" id="btnRestartRun">放弃本局并重新开始</button>
+          </div>
+        </details>
+      </section>
+    </aside>
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<div class="modalBackdrop hidden" id="helpModal">
+  <div class="modalCard helpCard">
+    <button type="button" class="modalClose" id="btnCloseHelp" aria-label="关闭">×</button>
+    <h3 class="modalTitle">三步上手</h3>
+    <p class="modalSub">买牌升星、摆阵凑番、攒满能量一胡清场。</p>
+    <div class="helpSteps">
+      <div class="helpStep active" data-step="0">
+        <div class="helpStepHead"><span class="stepNo">1</span>买牌与合成</div>
+        <div class="helpArt" id="helpArt0"></div>
+        <p>点牌铺里的牌买下，同名麻将牌会自动合成升星：3 张变 3 星，4 星触发「杠上开花」。点手上的一张牌再点另一格可以把牌移过去，双份同名会合并升星。</p>
+      </div>
+      <div class="helpStep" data-step="1">
+        <div class="helpStepHead"><span class="stepNo">2</span>摆阵凑番型</div>
+        <div class="helpArt" id="helpArt1"></div>
+        <p>左栏「番型羁绊」会告诉你还差什么牌。顺子（同花色连续三点）加攻速，清一色、碰碰胡加伤害，凑齐的番种越多，胡牌一发越狠。</p>
+      </div>
+      <div class="helpStep" data-step="2">
+        <div class="helpStepHead"><span class="stepNo">3</span>胡牌爆发</div>
+        <div class="helpArt" id="helpArt2"></div>
+        <p>击杀敌人和随时间的推移都会攒胡牌能量，攒满点「胡牌！」（或按空格）清全场。击败每大关 Boss 可以三选一拿遗物，撑过 24 关即通关，基地生命归零则本局结束。</p>
+      </div>
+    </div>
+    <div class="modalFoot helpFoot">
+      <span class="dots" id="helpStepDots"></span>
+      <button type="button" class="btn btnPrimary" id="btnHelpNext">下一步</button>
+    </div>
+  </div>
+</div>
+
+<div class="modalBackdrop hidden" id="relicModal">
+  <div class="modalCard relicChoiceCard">
+    <h3 class="modalTitle">窑火传承 · 遗物三选一</h3>
+    <p class="modalSub">打败每大关的 Boss 后可以带走一件遗物。也可以直接按 1 / 2 / 3 选择。</p>
+    <div class="relicChoices" id="relicChoices"></div>
+  </div>
+</div>
+
+<div class="modalBackdrop hidden" id="levelModal">
+  <div class="modalBox levelModalBox">
+    <div class="eyebrow">升级强化 · 杀怪成长</div>
+    <h2 id="levelModalTitle">升到了新等级！挑一项强化</h2>
+    <p class="modalHint">选定后战斗立刻继续，也可按键盘 1 / 2 / 3 选择</p>
+    <div class="levelChoices" id="levelChoices"></div>
+    <div class="levelModalFoot">
+      <button type="button" class="btn tiny" id="btnLevelLater">先继续看战斗，稍后选</button>
+    </div>
+  </div>
+</div>
+
+<div class="modalBackdrop hidden" id="gameoverModal">
+  <div class="modalCard gameoverCard">
+    <h3 class="modalTitle" id="gameoverTitle">窑门失守 · 本局结束</h3>
+    <p class="modalSub" id="gameoverSub"></p>
+    <div class="goGrid">
+      <div class="goCol">
+        <div class="goLabel">本局战绩</div>
+        <div class="goStats" id="gameoverStats"></div>
+        <div class="goRecord" id="gameoverRecord"></div>
+      </div>
+      <div class="goCol">
+        <div class="goLabel">最终阵容</div>
+        <div class="goBoard" id="gameoverBoard"></div>
+        <div class="goLabel">本局获得遗物</div>
+        <div class="goRelics" id="gameoverRelics"></div>
+      </div>
+    </div>
+    <div class="modalFoot">
+      <button type="button" class="btn btnPrimary" id="btnPlayAgain">再来一局</button>
+      <button type="button" class="btn btnGold hidden" id="btnContinueEndless">继续无尽挑战</button>
+    </div>
+  </div>
+</div>
+
+<div class="modalBackdrop hidden" id="saveModal">
+  <div class="modalCard saveCard">
+    <h3 class="modalTitle">导入 / 导出存档</h3>
+    <p class="modalSub">「导出存档」会把当前对局写进下面的文本框；粘贴一段存档文本后点「确认导入」即可接手这局。</p>
+    <textarea class="saveText" id="importSaveText" spellcheck="false" placeholder="在此粘贴存档文本…"></textarea>
+    <div class="modalFoot">
+      <button type="button" class="btn btnPrimary" id="btnConfirmImport">确认导入</button>
+      <button type="button" class="btn" id="btnCloseSave">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script src="./sim-const.js"></script>
+<script src="./sim-mahjong.js"></script>
+<script src="./mahjong.js"></script>
+</body>
+</html>

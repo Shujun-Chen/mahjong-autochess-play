@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a2216"/>
+      <stop offset="1" stop-color="#1a120e"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffdf7"/>
+      <stop offset="1" stop-color="#efe4cd"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="190" fill="#d44836" opacity="0.16"/>
+  <circle cx="256" cy="256" r="150" fill="#f0b24e" opacity="0.14"/>
+  <rect x="126" y="82" width="260" height="356" rx="34" fill="#bda983"/>
+  <rect x="126" y="68" width="260" height="356" rx="34" fill="url(#tile)" stroke="#d4c39f" stroke-width="4"/>
+  <text x="256" y="300" text-anchor="middle" font-family="'Songti SC','STSong','SimSun',serif" font-weight="900" font-size="188" fill="#d44836">中</text>
+  <rect x="68" y="392" width="376" height="14" rx="7" fill="#f0b24e" opacity="0.8"/>
+</svg>

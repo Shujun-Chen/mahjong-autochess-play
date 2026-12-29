@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>塔防 Web 玩法验证原型（DESIGN.md 规则验证）</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <h1>塔防 Web 玩法验证原型（单线沙盒）</h1>
+  <div class="sub">
+    依据 desktd_demo/DESIGN.md：「已定」规则已硬编码；「待定 / 拟定 / 未定量」数值集中在右侧「参数与快测」页调整。
+    塔与分支用机械描述占位（直射/连射/溅射 × 破甲/速射/群伤），构件用编号占位；「对子」与「叠层」为用户拍板名。
+    <a href="desk.html" style="color:#e8b57c;font-weight:600;margin-left:8px">打开战术沙盘（多防线）</a>
+    <a href="play.html" style="color:#e8b57c;font-weight:600;margin-left:8px">游戏大厅</a>
+    <a href="./index.html" style="color:#f0b24e;font-weight:700;margin-left:8px">自走棋麻将</a>
+  </div>
+
+  <div class="layout">
+    <!-- 左列：画面、简报、折叠状态条预览、战报 -->
+    <div>
+      <div class="card">
+        <div class="row-between">
+          <div class="row" style="margin:0">
+            <span class="badge strong" id="hdrMode">实时运行</span>
+            <span id="hdrClock" class="small"></span>
+          </div>
+          <div class="row" style="margin:0">
+            <button data-speed="1" class="speed-btn active">1x</button>
+            <button data-speed="5" class="speed-btn">5x</button>
+            <button data-speed="20" class="speed-btn">20x</button>
+            <button data-speed="60" class="speed-btn">60x</button>
+          </div>
+        </div>
+        <div class="small" style="margin-top:6px">上手提示：当前为手动模式，想直接看沙盘托管运转请勾选右侧「开启自动托管」；也可点下方「替我布开局 3 塔」后自行下指令。</div>
+        <canvas id="gameCanvas" width="1280" height="840" style="margin-top:8px"></canvas>
+        <div class="small" style="margin-top:4px">点击空塔位选塔型与分支后「在选中塔位建塔」；点击已有塔可查看射程/构件并升级。破甲克护甲，速射克快速，群伤克分裂。</div>
+        <div class="row">
+          <select id="selBase"><option>直射</option><option>连射</option><option>溅射</option></select>
+          <select id="selBranch"><option value="破甲">破甲（克护甲）</option><option value="速射">速射（克快速）</option><option value="群伤">群伤（克分裂）</option></select>
+          <button id="btnBuild" class="primary">在选中塔位建塔（花金币）</button>
+          <button id="btnUpgradeSel">升级选中塔（耗1操作储备）</button>
+          <button id="btnSellSel">拆塔退款60%</button>
+        </div>
+        <div class="row">
+          <button id="btnStarter">替我布开局 3 塔（直射破甲+连射速射+溅射群伤）</button>
+          <span class="small" id="selInfo"></span>
+        </div>
+      </div>
+
+      <div class="card" id="briefCard">
+        <div class="row-between"><h2 style="margin:0">简报</h2><span class="small">收工、回焦、夜间事件、有新建议时各一条；每 30 现实分钟兜底一条</span></div>
+        <div class="small" style="margin:4px 0 6px">折叠条为一行要点；小窗为最新一条（战况摘要 + 至多 3 条要点 + 可照办建议，照办只切换对应实验开关）。「暂不」跨刷新保留，条件消失或开关开启后自动恢复；回焦前 5 秒内的兜底或夜间简报并入该条。</div>
+        <div id="briefBar" class="brief-bar"></div>
+        <div id="briefLatest" class="list brief-window" style="margin-top:8px"></div>
+        <div id="briefList" class="small" style="margin-top:6px;max-height:150px;overflow:auto"></div>
+      </div>
+
+      <div class="card">
+        <h2>折叠状态条预览（640×72 比例，停焦点时界面定格，仅文字异常提示）</h2>
+        <canvas id="statusCanvas" width="1280" height="144"></canvas>
+        <div class="row small">
+          <span>栈道异常用文字显式标出（不靠颜色）；强怪图标用形状+文字区分（护甲=盾方、快速=尖角、分裂=双菱）。</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="row-between">
+          <h2 style="margin:0">战报事件流（无波次编号，时间戳为坐标）</h2>
+          <button id="btnClearLog">清屏显示（不清模拟）</button>
+        </div>
+        <div id="logList" class="log-list" style="margin-top:8px"></div>
+      </div>
+    </div>
+
+    <!-- 右列：自动指令、核心操作、面板与参数 -->
+    <div>
+      <div class="card" id="ordersCard">
+        <h2 style="margin:0 0 4px">自动指令</h2>
+        <div class="small" style="margin-bottom:8px">单次指令与条件指令面板。卡 1 为可选单次姿态指令（切换后与手动换策略一样跨收工沿用）；卡 2 为对照实验（跨档无一致收益），默认关闭。卡随自动托管运行，自动执行不写学习桶，成功切换按规则扣 1 储备。</div>
+        <div id="ordersList" class="list"></div>
+        <div class="small" id="ordersAutoHint" style="margin-top:6px"></div>
+        <label class="row small" style="margin-top:8px">保留阈值秒数（实验参数）<input type="number" id="orderHoldSec" min="0" max="60" step="5"></label>
+      </div>
+
+      <div class="card">
+        <div class="row-between"><h2 style="margin:0">数值走势（实时采样）</h2><span class="small">难度 / 金币(千) / 场上怪数（各自纵轴归一，看斜率形态）</span></div>
+        <canvas id="curveCanvas" width="1200" height="180" style="width:100%;display:block;background:#090A0E;border:1px solid var(--border-dim);border-radius:6px;margin:6px 0 8px"></canvas>
+        <div class="stats-grid" id="topStats"></div>
+        <div class="row">
+          <span>操作储备</span>
+          <span class="reserve-cells" id="reserveCells"></span>
+          <span id="reserveText" class="small"></span>
+          <div class="bar" style="flex:1;min-width:90px"><i id="cdBar"></i></div>
+        </div>
+        <div class="row">
+          <span>强怪预告：</span><span id="strongPrev" class="badge strong"></span>
+          <span class="small" id="strongNextInfo"></span>
+        </div>
+        <div class="row">
+          <button id="actRepair" class="primary">修窑（1储备+金币）</button>
+          <button id="actUpgrade" class="primary">升塔/补塔（1储备）</button>
+          <button id="actIdle">什么都不做（记学习）</button>
+        </div>
+        <div class="row">
+          <span>换策略（耗1储备并记桶）：</span>
+          <button data-strat="保守" class="strat-btn">保守先修窑</button>
+          <button data-strat="均衡" class="strat-btn">均衡按缺口补</button>
+          <button data-strat="贪" class="strat-btn">贪先升塔</button>
+          <label class="chk"><input type="checkbox" id="chkAuto" /> 开启自动托管（先查八桶学习层，不足3条回退规则表）</label>
+        </div>
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="chkAutoMount" checked /> 构件自动挂载（关闭后发放进待挂区，由「挂构件」操作指定）</label>
+        </div>
+        <div class="row">
+          <button id="btnFocusSim30">快进：失焦30真实分钟再回焦</button>
+          <button id="btnSuspend2h">快进：系统挂起2小时再回焦（测追平）</button>
+          <button id="btnNight6">快进：抽满本夜6条夜间事件</button>
+        </div>
+        <div class="row">
+          <button id="btnRun8h" class="primary">一键实测：8小时挂机报告</button>
+          <button id="btnRetireNow">手动触发收工开新局</button>
+          <button id="btnNewRunClean" class="danger">清空养成存档（保留参数与指令）</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button data-tab="wear" class="tab-btn active">六模块磨损与修复</button>
+          <button data-tab="growth" class="tab-btn">叠层图鉴与八桶</button>
+          <button data-tab="params" class="tab-btn">参数与实测报告</button>
+          <button data-tab="lab" class="tab-btn">数值实验室</button>
+        </div>
+
+        <div id="tab-wear" class="tabpane active">
+          <div class="row-between">
+            <span class="small">外观档跨局保留；本局 5% 数值档只在当前局生效（可在参数页切旧口径对比）。</span>
+            <button id="btnBuyRp">金币买 1 修复点</button>
+          </div>
+          <div id="wearList" class="list" style="margin-top:8px"></div>
+        </div>
+
+        <div id="tab-growth" class="tabpane">
+          <h3>待挂载构件（手动「挂构件」耗 1 次操作储备，作为第 5 种操作进八桶）</h3>
+          <div class="row" id="unmountedRow"></div>
+          <div class="row">
+            <label class="small">挂到哪座塔：</label>
+            <select id="selMountTower"></select>
+            <span class="small">提示：同名 2 张挂同一塔合成「对子」（占 1 槽、放大原单维）；配对表两件同塔触发合体</span>
+          </div>
+          <h3>合体配对表与对子规则（对子为已定机制名，构件与合体名称为描述编号占位）</h3>
+          <div id="fusionTable" class="small"></div>
+          <h3>本局循环牌序（12 种各 3 张共 36 张一轮，按局号与轮次固定可预告，单张发放无三选一）</h3>
+          <div id="deckList" class="small"></div>
+          <h3>八桶学习表（每桶保留最近 3 次；满 3 次且含实际操作时取多数决，「什么都不做」只占名额不计票）</h3>
+          <div id="bucketList" class="list"></div>
+        </div>
+
+        <div id="tab-params" class="tabpane">
+          <div class="note">新调校预设（受创缓冲 + 强克制，微爬恒 0，多种子 8 小时实测）：</div>
+          <div class="row">
+            <button data-cpreset="retireFast" class="preset-btn cp-reset">较快收工·单局约46到67分钟</button>
+            <button data-cpreset="retireSlow" class="preset-btn cp-reset">慢呼吸收工·单局约65到75分钟</button>
+          </div>
+          <div class="row">
+            <button data-cpreset="slowLong" class="preset-btn cp-reset">慢节奏长局·单局约68到82分钟</button>
+            <button data-cpreset="cozy" class="preset-btn cp-reset">低压陪伴·几乎不受创</button>
+          </div>
+          <div class="row">
+            <button data-cpreset="labWinner" class="preset-btn cp-reset primary active">三档稳定·单局约57到72分钟（默认）</button>
+          </div>
+          <div class="row small">原版压力对照（未加新旋钮，容易两极分化）：</div>
+          <div class="row">
+            <button data-preset="low" class="preset-btn">旧·低压基线</button>
+            <button data-preset="high" class="preset-btn">旧·纯加压不收工（易滚雪球）</button>
+          </div>
+          <div class="item" style="margin-bottom:8px">
+            <div class="row-between">
+              <b class="small">过夜安排：夜间事件分布（可选实验预设）</b>
+              <select id="nightProfileSelect">
+                <option value="default">现行标准</option>
+                <option value="steady">稳守</option>
+                <option value="bold">猛进</option>
+                <option value="endure">苦熬</option>
+              </select>
+            </div>
+            <div class="small" id="nightProfileNote" style="margin-top:4px"></div>
+          </div>
+          <div id="paramForm" class="kv"></div>
+          <div class="row">
+            <button id="btnApplyParams" class="primary">应用参数并重开本局（保留学习桶与外观）</button>
+            <button id="btnClearLearn" class="danger">清空学习桶记录</button>
+          </div>
+          <h3>实测报告（对应 DESIGN 第十一节待定项，可一键复制）</h3>
+          <div class="row">
+            <button id="btnGenReport">生成当前实测报告</button>
+            <button id="btnCopyReport">复制报告文本</button>
+          </div>
+          <textarea id="reportBox" class="report" placeholder="点击「一键实测：8小时挂机报告」或「生成当前实测报告」"></textarea>
+        </div>
+
+        <div id="tab-lab" class="tabpane">
+            <div class="note">自动在关键参数附近批量尝试候选组合，每组用 2 个随机种子各跑 4 小时游戏时间，按你的目标打分排序。分片执行不卡界面。</div>
+            <div class="row">
+              <label class="small">寻参目标：</label>
+              <select id="labGoal">
+                <option value="activeHour">持续有事发生：第1小时起有零星受创且每小时节奏稳</option>
+                <option value="retireRhythm">收工轮回：平均单局 40~90 分钟，受创可控</option>
+                <option value="lowBreach">低受创慢养：受创最少、少收工</option>
+              </select>
+            </div>
+            <div class="row">
+              <label class="small">候选数量：</label>
+              <select id="labCount"><option value="18">18 组</option><option value="36" selected>36 组</option></select>
+              <button id="btnLabRun" class="primary">开始批量寻参</button>
+            </div>
+            <div class="bar" style="margin:8px 0"><i id="labBar" style="width:0%"></i></div>
+            <div class="small" id="labStatus">未开始</div>
+            <div id="labResults" class="list" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="sim-const.js"></script>
+  <script src="sim.js"></script>
+  <script src="sim-actions.js"></script>
+  <script src="sim-orders.js"></script>
+  <script src="sim-brief.js"></script>
+  <script src="app-render.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

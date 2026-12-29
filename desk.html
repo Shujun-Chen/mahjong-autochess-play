@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>战术沙盘（多防线）</title>
+  <link rel="stylesheet" href="desk.css" />
+</head>
+<body>
+  <header class="topHeader">
+    <div class="titleRow">
+      <h1>战术沙盘（多防线）</h1>
+      <a class="backLink" href="./classic.html">返回单线沙盒</a>
+      <a class="backLink" href="play.html" style="margin-left:8px">游戏大厅</a>
+      <a class="backLink" href="./index.html" style="margin-left:8px;color:#f0b24e">自走棋麻将</a>
+    </div>
+    <div class="subNote">关注某路时该路 1×、其余路按所选倍率推进；30 分钟全桌合并出一条兜底摘要，收工/回焦/夜间事件各路即时出简报。实验参数：非关注倍率、共享修复点池。</div>
+  </header>
+
+  <section class="card controlsCard" aria-label="沙盘控制">
+    <div id="deskControls" class="controlsRow">
+      <label>路数 <select id="deskLineCount">
+        <option value="2">2 路</option>
+        <option value="3">3 路</option>
+        <option value="4">4 路</option>
+      </select></label>
+      <span class="small muted">切换路数/开关共享池会重开各线本局（跨局外观、学习桶与修复点保留；共享池退出时恢复进入前余量）</span>
+      <label>非关注线推进倍率 <select id="deskScale">
+        <option value="0.25">0.25×</option>
+        <option value="0.5" selected>0.5×</option>
+      </select></label>
+      <label>过夜安排 <select id="deskNightProfile">
+        <option value="default">现行标准</option>
+        <option value="steady">稳守</option>
+        <option value="bold">猛进</option>
+        <option value="endure">苦熬</option>
+      </select></label>
+      <label class="checkLabel"><input type="checkbox" id="deskSharedPool" /> 实验：共享修复点池（初值 5 点，退出恢复进入前余量）</label>
+      <button id="btnDeskReset" type="button">全部重置</button>
+      <span id="deskMsg" class="deskMsg" role="status" aria-live="polite"></span>
+    </div>
+    <div class="controlsRow awayRow">
+      <span class="muted small">浏览器切走标签页（页面隐藏）时所有线按已定 0.25 倍失焦推进并停渲染，回标签页自动结算追平；也可点下面按钮在页面内试看回焦简报：</span>
+      <button id="btnSimAway" type="button">模拟切走标签 1 小时</button>
+      <span id="unfocusHint" class="small muted">当前关注线追平状态：—</span>
+    </div>
+    <div class="small muted noteLine">参数选择均为沙盘实验设定，不改变 DESIGN 已定单线规则。每路独立存储键 <code>td-desk-store-&lt;路号&gt;</code>，配置键 <code>td-desk-params</code>，与单线页存档完全隔离。</div>
+  </section>
+
+  <main>
+    <section id="overview" class="overviewGrid" aria-label="各路总览"></section>
+
+    <section id="broadcastBar" class="card broadcastBar" aria-label="全线广播指令" style="margin-bottom: 12px;">
+      <strong>全线广播：</strong>
+      <button type="button" data-bcast="修窑">全线修窑</button>
+      <button type="button" data-bcast="升塔">全线升塔</button>
+      <button type="button" data-bcast="换策略" data-bstrategy="保守">全线转保守</button>
+      <button type="button" data-bcast="换策略" data-bstrategy="均衡">全线转均衡</button>
+      <button type="button" data-bcast="换策略" data-bstrategy="贪">全线转贪</button>
+      <span class="small muted">逐路独立结算，不满足条件的路跳过，不整体回滚。</span>
+    </section>
+
+    <section class="deskMiddle">
+      <div class="leftPane">
+        <div class="card focusCard">
+          <div class="focusHead">
+            <h2 id="focusTitle">正在关注：第 1 路（1×）</h2>
+            <span class="small muted">点击上方总览卡「关注」切换（只切倍率，不触发追平）</span>
+          </div>
+          <canvas id="deskCanvas" width="1280" height="840"></canvas>
+          <div class="small muted capLine">当前线折叠状态条预览（640×72 逻辑比例）</div>
+          <canvas id="deskStatusCanvas" width="1280" height="144" class="statusCanvas"></canvas>
+        </div>
+
+        <div class="card">
+          <h3 class="cardSubTitle">当前线手动操作（手动操作扣该线储备并记学习桶）</h3>
+          <div id="lineActions" class="lineActions">
+            <button type="button" data-lineact="修窑">手动修窑</button>
+            <button type="button" data-lineact="升塔">手动升塔</button>
+            <span class="sepDot">·</span>
+            <label>修复点模块 <select id="deskRepairModule">
+              <option value="主窑">主窑</option>
+              <option value="外墙">外墙</option>
+              <option value="烟囱">烟囱</option>
+              <option value="门">门</option>
+              <option value="栈道">栈道</option>
+              <option value="粮仓">粮仓</option>
+            </select></label>
+            <button type="button" data-rpact="use">用 1 修复点修此模块</button>
+            <button type="button" data-rpact="buy">60 金币买 1 修复点</button>
+          </div>
+
+          <h3 class="cardSubTitle ordersTitle">当前线自动指令（<span id="ordersLineLabel">第 1 路</span>）</h3>
+          <div id="lineOrders" class="lineOrders"></div>
+          <div class="small muted">切换姿态扣 1 储备；自动指令不写学习桶：单次指令成功切换按核心扣 1 储备，对照实验保留期间不扣储备。倍率与共享池为沙盘实验设定，其余沿用 DESIGN 已定单线规则。</div>
+        </div>
+      </div>
+
+      <div class="rightPane card feedCard">
+        <div class="feedHead">
+          <h2>简报汇总流</h2>
+          <span id="feedCountLabel" class="small muted"></span>
+        </div>
+        <div class="feedFilters">
+          <label>路线 <select id="feedFilterLine"><option value="all">全部</option><option value="global">仅全桌摘要</option></select></label>
+          <label>类型 <select id="feedFilterType">
+            <option value="all">全部</option>
+            <option value="nonFallback">仅非兜底或带建议</option>
+          </select></label>
+        </div>
+        <div id="feedList" class="feedList"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="sim-const.js"></script>
+  <script src="sim.js"></script>
+  <script src="sim-actions.js"></script>
+  <script src="sim-orders.js"></script>
+  <script src="sim-brief.js"></script>
+  <script src="sim-desk.js"></script>
+  <script src="app-render.js"></script>
+  <script src="desk.js"></script>
+</body>
+</html>

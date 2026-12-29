@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a1410" />
+  <title>炉窗 · 游戏大厅</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg0: #16110e;
+      --bg1: #241a14;
+      --card: rgba(39, 29, 22, 0.9);
+      --line: rgba(232, 162, 75, 0.28);
+      --gold: #f0b24e;
+      --red: #d44836;
+      --jade: #58b896;
+      --text: #f4ead8;
+      --muted: #bca992;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(1100px 520px at 50% -10%, rgba(212, 72, 54, 0.22), transparent 65%),
+        radial-gradient(800px 400px at 85% 100%, rgba(240, 178, 78, 0.12), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      padding: 32px 20px 48px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .hero { text-align: center; margin-bottom: 30px; }
+    .hero .kicker {
+      display: inline-block; padding: 4px 12px; border: 1px solid var(--line);
+      border-radius: 999px; color: var(--gold); font-size: 12px; letter-spacing: 2px; margin-bottom: 12px;
+      background: rgba(240, 178, 78, 0.07);
+    }
+    .hero h1 { margin: 0; font-size: 38px; letter-spacing: 6px; font-weight: 800; }
+    .hero p { color: var(--muted); margin: 10px auto 0; max-width: 620px; line-height: 1.7; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .modeCard {
+      position: relative; display: flex; flex-direction: column; text-decoration: none; color: inherit;
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px 22px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.32); transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      overflow: hidden;
+    }
+    .modeCard:hover { transform: translateY(-3px); border-color: rgba(240, 178, 78, 0.65); box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42); }
+    .modeCard.featured {
+      border-color: rgba(240, 178, 78, 0.68);
+      background: linear-gradient(165deg, rgba(74, 42, 24, 0.96), rgba(35, 26, 20, 0.95));
+    }
+    .badgeTag {
+      align-self: flex-start; font-size: 12px; padding: 3px 10px; border-radius: 999px;
+      background: rgba(88, 184, 150, 0.16); color: var(--jade); border: 1px solid rgba(88, 184, 150, 0.35); margin-bottom: 14px;
+    }
+    .badgeTag.hot { background: rgba(212, 72, 54, 0.18); color: #ff8b78; border-color: rgba(212, 72, 54, 0.4); }
+    .tileRow { display: flex; gap: 10px; margin: 2px 0 16px; }
+    .miniTile {
+      width: 54px; height: 74px; border-radius: 8px; background: linear-gradient(180deg, #fffdf8, #f1e8d6);
+      border-bottom: 5px solid #cabd9f; box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-family: "Songti SC", STSong, serif; font-weight: 800;
+    }
+    .miniTile .top { font-size: 14px; color: #222; line-height: 1; }
+    .miniTile .main { font-size: 26px; line-height: 1.15; margin-top: 3px; color: var(--red); }
+    .miniTile.tong .main { color: #1f6e52; font-family: sans-serif; font-size: 20px; }
+    .modeCard h2 { margin: 0 0 8px; font-size: 23px; }
+    .modeCard p.desc { color: var(--muted); font-size: 13.5px; line-height: 1.7; margin: 0 0 16px; flex: 1; }
+    .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+    .tags span { font-size: 11.5px; padding: 3px 8px; border-radius: 6px; background: rgba(255, 255, 255, 0.06); color: #e6d6bf; }
+    .record { font-size: 12.5px; color: var(--gold); margin-bottom: 14px; min-height: 18px; }
+    .cta {
+      display: block; text-align: center; padding: 12px 14px; border-radius: 11px; font-weight: 700; font-size: 15px;
+      background: linear-gradient(180deg, #f5be5c, #d98c2b); color: #22150a;
+    }
+    .cta.secondary { background: rgba(255, 255, 255, 0.09); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.12); }
+    .footerNote { text-align: center; color: var(--muted); font-size: 12px; margin-top: 28px; line-height: 1.8; }
+    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } .hero h1 { font-size: 30px; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <section class="hero">
+      <div class="kicker">余 烬 炉 火</div>
+      <h1>炉 窗</h1>
+      <p>把炉火与窑道摆上桌：在自走棋麻将里凑番胡牌、合成升星、收集遗物闯关，或进入经典防线与战术沙盘。</p>
+    </section>
+
+    <section class="grid">
+      <a class="modeCard featured" id="cardMj" href="./index.html">
+        <span class="badgeTag hot">主打玩法 · 闯关肉鸽</span>
+        <div class="tileRow" aria-hidden="true">
+          <div class="miniTile"><span class="top">五</span><span class="main">萬</span></div>
+          <div class="miniTile"><span class="top">六</span><span class="main">萬</span></div>
+          <div class="miniTile"><span class="top">七</span><span class="main">萬</span></div>
+          <div class="miniTile tong"><span class="main">●●●</span></div>
+        </div>
+        <h2>自走棋麻将</h2>
+        <p class="desc">摸牌、升星、凑番型！顺子加攻速、清一色成倍翻伤、碰碰胡提暴击，能量攒满一发「胡」清全场。34 种牌真实牌池，4 星触发杠上开花，24 关 Boss 词条与遗物三选一，通关后可冲无尽。</p>
+        <div class="tags">
+          <span>自走棋经济</span><span>7 种番型</span><span>胡牌大招</span><span>遗物构筑</span><span>24 关 + 无尽</span>
+        </div>
+        <div class="record" id="mjRecord">随时开一局，胡把大的</div>
+        <span class="cta">进入自走棋麻将</span>
+      </a>
+
+      <a class="modeCard" href="./classic.html">
+        <span class="badgeTag">经典防线 · 沙盒实验室</span>
+        <div class="tileRow" aria-hidden="true">
+          <div class="miniTile tong"><span class="main">◉</span></div>
+          <div class="miniTile tong"><span class="main">◉◉</span></div>
+          <div class="miniTile"><span class="main" style="color:#1f6e52;font-size:20px">▮▮</span></div>
+        </div>
+        <h2>经典窑炉防线</h2>
+        <p class="desc">原味单线呼吸曲线塔防与叠层构件对子合体。带八桶学习、简报建议与参数实验室，适合观察数值与挂机简报机制。</p>
+        <div class="tags"><span>叠层对子</span><span>八桶学习</span><span>简报照办</span><span>参数实验室</span></div>
+        <div class="record">开发者与硬核调参入口</div>
+        <span class="cta secondary">打开经典防线</span>
+      </a>
+
+      <a class="modeCard" href="./desk.html">
+        <span class="badgeTag">多线战术沙盘</span>
+        <div class="tileRow" aria-hidden="true">
+          <div class="miniTile"><span class="main" style="color:#1f6e52">发</span></div>
+          <div class="miniTile"><span class="main" style="color:#222">东</span></div>
+          <div class="miniTile"><span class="main">南</span></div>
+          <div class="miniTile"><span class="main">北</span></div>
+        </div>
+        <h2>战术沙盘</h2>
+        <p class="desc">一张桌子同时铺开多条防线。关注一路全力指挥，其余路自动托管，全桌简报合并推送，试试多线调度与过夜安排。</p>
+        <div class="tags"><span>多防线</span><span>注意力倍率</span><span>全桌简报</span><span>全线广播</span></div>
+        <div class="record">多线指挥模式</div>
+        <span class="cta secondary">打开战术沙盘</span>
+      </a>
+    </section>
+
+    <p class="footerNote">工作名「炉窗」（正式名称待定） · 纯静态网页，支持离线缓存与直接部署 · 建议使用现代浏览器</p>
+  </main>
+  <script>
+    (function () {
+      try {
+        var best = JSON.parse(localStorage.getItem('mj-best-v1') || 'null');
+        var el = document.getElementById('mjRecord');
+        if (best && el) {
+          var parts = [];
+          if (best.wins) parts.push('已通关 ' + best.wins + ' 次');
+          if (best.bestStage) parts.push('最远第 ' + best.bestStage + ' 关');
+          if (best.bestFan) parts.push('最高 ' + best.bestFan + ' 番');
+          if (parts.length) el.textContent = '历史最佳：' + parts.join(' · ');
+        }
+      } catch (e) {}
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        if ('serviceWorker' in navigator) {
+          window.addEventListener('load', function () {
+            navigator.serviceWorker.register('./sw.js').catch(function () {});
+          });
+        }
+      }
+    })();
+  </script>
+</body>
+</html>
