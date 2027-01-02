@@ -138,7 +138,7 @@
       </a>
     </section>
 
-    <p class="footerNote">工作名「炉窗」（正式名称待定） · 纯静态网页，支持离线缓存与直接部署 · 建议使用现代浏览器</p>
+    <p class="footerNote">工作名「炉窗」（正式名称待定） · 纯静态网页，打开即玩（本地服务部署支持离线缓存） · 建议使用现代浏览器</p>
   </main>
   <script>
     (function () {
@@ -153,13 +153,6 @@
           if (parts.length) el.textContent = '历史最佳：' + parts.join(' · ');
         }
       } catch (e) {}
-      if (location.protocol === 'http:' || location.protocol === 'https:') {
-        if ('serviceWorker' in navigator) {
-          window.addEventListener('load', function () {
-            navigator.serviceWorker.register('./sw.js').catch(function () {});
-          });
-        }
-      }
     })();
   </script>
 </body>

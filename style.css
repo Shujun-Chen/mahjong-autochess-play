@@ -11,6 +11,10 @@
   --ok: #d6b98c;
   --warn: #f2b56b;
   --bad: #e37d5a;
+  /* 圆角三档：容器承载大面、控件可交互件、小件微型元件。全站只用这三档。 */
+  --r-container: 12px;
+  --r-control: 8px;
+  --r-chip: 4px;
 }
 * { box-sizing: border-box; }
 body {
@@ -24,12 +28,12 @@ h3 { font-size: 13px; margin: 10px 0 6px; color: var(--muted); font-weight: 600;
 .sub { color: var(--muted); font-size: 12px; margin-bottom: 12px; }
 .layout { display: grid; grid-template-columns: minmax(520px, 1.15fr) minmax(420px, 1fr); gap: 14px; align-items: start; }
 @media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
-.card { background: var(--panel); border: 1px solid var(--border-dim); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+.card { background: var(--panel); border: 1px solid var(--border-dim); border-radius: var(--r-container); padding: 12px; margin-bottom: 12px; }
 .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
 .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 button, select, input[type="number"] {
   background: var(--c3); color: var(--c7); border: 1px solid var(--border);
-  border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer;
+  border-radius: var(--r-control); padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer;
 }
 button:hover { border-color: var(--c7); background: var(--c4); }
 button.primary { background: var(--c4); border-color: var(--c6); }
@@ -40,39 +44,39 @@ input[type="range"] { width: 130px; accent-color: var(--c6); }
 input[type="checkbox"] { accent-color: var(--c6); }
 label.chk { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; }
 .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
-.stat-box { background: var(--c2); border: 1px solid var(--border-dim); border-radius: 6px; padding: 6px 8px; }
+.stat-box { background: var(--c2); border: 1px solid var(--border-dim); border-radius: var(--r-control); padding: 6px 8px; }
 .stat-box .k { font-size: 11px; color: var(--dim); }
 .stat-box .v { font-size: 15px; font-weight: 600; color: var(--c7); }
-.badge { display: inline-block; padding: 1px 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 11px; color: var(--muted); margin-right: 4px; }
+.badge { display: inline-block; padding: 1px 6px; border: 1px solid var(--border); border-radius: var(--r-chip); font-size: 11px; color: var(--muted); margin-right: 4px; }
 .badge.strong { border-color: var(--c6); color: var(--c7); background: rgba(184,122,78,0.15); }
-.bar { height: 8px; background: var(--c2); border: 1px solid var(--border-dim); border-radius: 4px; overflow: hidden; }
+.bar { height: 8px; background: var(--c2); border: 1px solid var(--border-dim); border-radius: var(--r-chip); overflow: hidden; }
 .bar > i { display: block; height: 100%; background: var(--c6); }
 .reserve-cells { display: inline-flex; gap: 5px; vertical-align: middle; margin-right: 8px; }
-.cell { width: 20px; height: 14px; border: 1px solid var(--c6); border-radius: 3px; background: var(--c2); display: inline-block; }
+.cell { width: 20px; height: 14px; border: 1px solid var(--c6); border-radius: var(--r-chip); background: var(--c2); display: inline-block; }
 .cell.on { background: var(--c7); box-shadow: 0 0 8px rgba(247,207,153,0.45); }
 .cell.over { background: var(--c6); border-color: var(--c7); }
-#gameCanvas { width: 100%; display: block; border-radius: 8px; background: rgba(5, 8, 13, 0.65); border: 1px solid var(--border-dim); cursor: pointer; }
+#gameCanvas { width: 100%; display: block; border-radius: var(--r-container); background: rgba(5, 8, 13, 0.65); border: 1px solid var(--border-dim); cursor: pointer; }
 .statusbar-wrap { margin-top: 8px; }
-#statusCanvas { width: 100%; max-width: 800px; display: block; border: 1px solid var(--border); border-radius: 8px; background: rgba(9,10,14,0.92); }
-.log-list { max-height: 260px; overflow-y: auto; font-size: 12px; background: var(--c2); border: 1px solid var(--border-dim); border-radius: 6px; padding: 6px 8px; }
+#statusCanvas { width: 100%; max-width: 800px; display: block; border: 1px solid var(--border); border-radius: var(--r-container); background: rgba(9,10,14,0.92); }
+.log-list { max-height: 260px; overflow-y: auto; font-size: 12px; background: var(--c2); border: 1px solid var(--border-dim); border-radius: var(--r-control); padding: 6px 8px; }
 .log-item { padding: 2px 0; border-bottom: 1px dashed rgba(184,122,78,0.12); color: var(--muted); }
 .log-item b { color: var(--dim); font-weight: 400; margin-right: 6px; font-family: ui-monospace, monospace; }
 .log-item.k-受创 { color: var(--bad); }
 .log-item.k-强怪, .log-item.k-叠层 { color: var(--c7); }
 .tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
-.tabs button { border-radius: 6px 6px 0 0; border-bottom: none; }
+.tabs button { border-radius: var(--r-control) var(--r-control) 0 0; border-bottom: none; }
 .tabpane { display: none; }
 .tabpane.active { display: block; }
 .list { display: flex; flex-direction: column; gap: 6px; }
-.item { background: var(--c2); border: 1px solid var(--border-dim); border-radius: 6px; padding: 7px 9px; font-size: 12px; }
+.item { background: var(--c2); border: 1px solid var(--border-dim); border-radius: var(--r-control); padding: 7px 9px; font-size: 12px; }
 .item.muted { color: var(--muted); }
 .kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 10px; align-items: center; font-size: 12px; }
 .kv .k { color: var(--muted); }
 .small { font-size: 11px; color: var(--dim); }
-.note { font-size: 12px; color: var(--muted); background: rgba(51,36,26,0.45); border-left: 3px solid var(--c6); padding: 6px 9px; border-radius: 4px; margin: 8px 0; }
-.brief-bar { width: 640px; max-width: 100%; background: rgba(9,10,14,0.92); border: 1px solid var(--border); border-radius: 14px; padding: 6px 12px; font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note { font-size: 12px; color: var(--muted); background: rgba(51,36,26,0.45); border-left: 3px solid var(--c6); padding: 6px 9px; border-radius: var(--r-chip); margin: 8px 0; }
+.brief-bar { width: 640px; max-width: 100%; background: rgba(9,10,14,0.92); border: 1px solid var(--border); border-radius: var(--r-container); padding: 6px 12px; font-size: 12px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .brief-window { width: 640px; max-width: 100%; }
 /* 单线首屏：简报卡紧跟游戏画布，说明压成两行并收紧内边距，减少首屏下半部占用 */
 #briefCard { padding: 10px 12px; }
 #briefCard .small { line-height: 1.4; }
-textarea.report { width: 100%; min-height: 230px; background: var(--c2); color: var(--text); border: 1px solid var(--border); border-radius: 6px; font: 12px/1.5 ui-monospace, monospace; padding: 8px; }
+textarea.report { width: 100%; min-height: 230px; background: var(--c2); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-control); font: 12px/1.5 ui-monospace, monospace; padding: 8px; }

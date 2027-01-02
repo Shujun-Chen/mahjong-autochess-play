@@ -138,6 +138,16 @@
     ctx.restore();
   }
 
+  // 画布自绘圆角必须与 CSS 裁切半径同源，否则两层不同心，四角会被裁出缺口。
+  // 这里读元素计算后的 border-radius，再按显示缩放换算回画布像素。
+  function canvasRadius(canvas, fallbackCssPx) {
+    const cssPx = parseFloat(getComputedStyle(canvas).borderTopLeftRadius);
+    if (!isFinite(cssPx)) return fallbackCssPx;
+    const rect = canvas.getBoundingClientRect();
+    const scale = rect.width > 0 ? canvas.width / rect.width : 1;
+    return cssPx * scale;
+  }
+
   function drawStatusBar(g, canvas) {
     const ctx = canvas.getContext('2d');
     const W = canvas.width, H = canvas.height, u = W / 640; // 640x72 逻辑像素放大 2 倍
@@ -145,7 +155,7 @@
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = '#090A0E'; ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(184,122,78,0.5)'; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(2, 2, W - 4, H - 4, 14); ctx.stroke();
+    ctx.beginPath(); ctx.roundRect(2, 2, W - 4, H - 4, canvasRadius(canvas, 24)); ctx.stroke();
 
     // 四块布局（0-150, 150-315, 315-470, 470-640），分界线虚线辅助观察宽度分配
     ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(184,122,78,0.25)';

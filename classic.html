@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>塔防 Web 玩法验证原型（DESIGN.md 规则验证）</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -85,7 +86,7 @@
 
       <div class="card">
         <div class="row-between"><h2 style="margin:0">数值走势（实时采样）</h2><span class="small">难度 / 金币(千) / 场上怪数（各自纵轴归一，看斜率形态）</span></div>
-        <canvas id="curveCanvas" width="1200" height="180" style="width:100%;display:block;background:#090A0E;border:1px solid var(--border-dim);border-radius:6px;margin:6px 0 8px"></canvas>
+        <canvas id="curveCanvas" width="1200" height="180" style="width:100%;display:block;background:#090A0E;border:1px solid var(--border-dim);border-radius:var(--r-container);margin:6px 0 8px"></canvas>
         <div class="stats-grid" id="topStats"></div>
         <div class="row">
           <span>操作储备</span>
